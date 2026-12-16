@@ -1,0 +1,75 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: booking_app
+    volumes:
+      - ./src:/var/www
+      - ./:/workspace:ro
+      - vendor_data:/var/www/vendor
+      - build_data:/var/www/public/build
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - booking_network
+
+  nginx:
+    image: nginx:alpine
+    container_name: booking_nginx
+    ports:
+      - "9090:80"
+    volumes:
+      - ./src:/var/www
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+      - build_data:/var/www/public/build:ro
+    depends_on:
+      - app
+    networks:
+      - booking_network
+
+  mysql:
+    image: mysql:8.0
+    container_name: booking_mysql
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_DATABASE: booking
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_USER: booking
+      MYSQL_PASSWORD: booking
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks:
+      - booking_network
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: booking_phpmyadmin
+    ports:
+      - "9091:80"
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: booking
+      PMA_PASSWORD: booking
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - booking_network
+
+volumes:
+  mysql_data:
+  vendor_data:
+  build_data:
+
+networks:
+  booking_network:
+    driver: bridge

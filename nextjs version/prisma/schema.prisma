@@ -1,0 +1,149 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  name            String    @db.VarChar(255)
+  email           String    @unique(map: "users_email_unique") @db.VarChar(255)
+  emailVerifiedAt DateTime? @map("email_verified_at") @db.Timestamp(0)
+  password        String    @db.VarChar(255)
+  role            String    @default("requester") @db.VarChar(255)
+  status          String    @default("active") @db.VarChar(255)
+  rememberToken   String?   @map("remember_token") @db.VarChar(100)
+  createdAt       DateTime? @map("created_at") @db.Timestamp(0)
+  updatedAt       DateTime? @map("updated_at") @db.Timestamp(0)
+
+  @@map("users")
+}
+
+model Client {
+  id                     BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  clientName             String    @map("client_name") @db.VarChar(255)
+  businessName           String?   @map("business_name") @db.VarChar(255)
+  contactPerson          String?   @map("contact_person") @db.VarChar(255)
+  address                String    @db.VarChar(255)
+  residentialAddress     String?   @map("residential_address") @db.VarChar(255)
+  tin                    String    @db.VarChar(255)
+  telPhoneNumber         String    @map("tel_phone_number") @db.VarChar(255)
+  emailAddress           String?   @map("email_address") @db.VarChar(255)
+  idPresented            String?   @map("id_presented") @db.VarChar(255)
+  fathersName            String?   @map("fathers_name") @db.VarChar(255)
+  mothersMaidenName      String?   @map("mothers_maiden_name") @db.VarChar(255)
+  dateOfBirth            DateTime? @map("date_of_birth") @db.Date
+  placeOfBirth           String?   @map("place_of_birth") @db.VarChar(255)
+  civilStatus            String?   @map("civil_status") @db.VarChar(255)
+  religion               String?   @db.VarChar(255)
+  capitalization         String?   @db.VarChar(255)
+  notes                  String?   @db.Text
+  businessRegistrations  Json?     @map("business_registrations")
+  additionalRequirements Json?     @map("additional_requirements")
+  createdAt              DateTime? @map("created_at") @db.Timestamp(0)
+  updatedAt              DateTime? @map("updated_at") @db.Timestamp(0)
+
+  @@map("clients")
+}
+
+model Task {
+  id                     BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  agency                 String    @default("") @db.VarChar(255)
+  taskName               String    @map("task_name") @db.VarChar(255)
+  requiredFormsDocuments Json?     @map("required_forms_documents")
+  createdAt              DateTime? @map("created_at") @db.Timestamp(0)
+  updatedAt              DateTime? @map("updated_at") @db.Timestamp(0)
+
+  @@map("tasks")
+}
+
+model Form {
+  id            BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  formName      String    @unique(map: "forms_form_name_unique") @map("form_name") @db.VarChar(255)
+  expenseAmount Decimal   @default(0.00) @map("expense_amount") @db.Decimal(10, 2)
+  createdAt     DateTime? @map("created_at") @db.Timestamp(0)
+  updatedAt     DateTime? @map("updated_at") @db.Timestamp(0)
+
+  @@map("forms")
+}
+
+model TaskMonitoring {
+  id                                  BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  dateTaskReceived                    DateTime  @map("date_task_received") @db.Date
+  clientId                            BigInt    @map("client_id") @db.UnsignedBigInt
+  taskId                              BigInt    @map("task_id") @db.UnsignedBigInt
+  taskIds                             Json?     @map("task_ids")
+  assignedResponsiblePersonId         BigInt    @map("assigned_responsible_person_id") @db.UnsignedBigInt
+  requiredFormsDocuments              Json?     @map("required_forms_documents")
+  requiredFormsQuantities             Json?     @map("required_forms_quantities")
+  expensesBreakdown                   Json?     @map("expenses_breakdown")
+  submissionStatus                    String    @default("pending") @map("submission_status") @db.VarChar(255)
+  dateOfSubmission                    DateTime? @map("date_of_submission") @db.Date
+  receivingOfficer                    String?   @map("receiving_officer") @db.VarChar(255)
+  acknowledgementReceiptReferenceNumber String? @map("acknowledgement_receipt_reference_number") @db.VarChar(255)
+  submissionDecision                  String?   @map("submission_decision") @db.VarChar(255)
+  submissionNotes                     String?   @map("submission_notes") @db.Text
+  createdAt                           DateTime? @map("created_at") @db.Timestamp(0)
+  updatedAt                           DateTime? @map("updated_at") @db.Timestamp(0)
+
+  @@index([clientId], map: "task_monitorings_client_id_foreign")
+  @@index([taskId], map: "task_monitorings_task_id_foreign")
+  @@index([assignedResponsiblePersonId], map: "task_monitorings_assigned_responsible_person_id_foreign")
+  @@map("task_monitorings")
+}
+
+model TaskMonitoringFormNote {
+  id               BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  taskMonitoringId BigInt    @map("task_monitoring_id") @db.UnsignedBigInt
+  formId           BigInt    @map("form_id") @db.UnsignedBigInt
+  notesRemarks     String?   @map("notes_remarks") @db.Text
+  noteDate         DateTime? @map("note_date") @db.Date
+  noteStatus       String    @default("pending") @map("note_status") @db.VarChar(255)
+  createdAt        DateTime? @map("created_at") @db.Timestamp(0)
+  updatedAt        DateTime? @map("updated_at") @db.Timestamp(0)
+
+  @@unique([taskMonitoringId, formId], map: "task_monitoring_form_notes_task_monitoring_id_form_id_unique")
+  @@index([formId], map: "task_monitoring_form_notes_form_id_foreign")
+  @@map("task_monitoring_form_notes")
+}
+
+model ExpenseCatalogItem {
+  id            BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  name          String    @unique(map: "expense_catalog_name_unique") @db.VarChar(255)
+  defaultAmount Decimal   @default(0.00) @map("default_amount") @db.Decimal(10, 2)
+  sortOrder     Int       @default(0) @map("sort_order") @db.UnsignedInt
+  createdAt     DateTime? @map("created_at") @db.Timestamp(0)
+  updatedAt     DateTime? @map("updated_at") @db.Timestamp(0)
+
+  @@map("expense_catalog")
+}
+
+model AuditLog {
+  id          BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  actorId     BigInt?  @map("actor_id") @db.UnsignedBigInt
+  actorName   String?  @map("actor_name") @db.VarChar(255)
+  event       String   @db.VarChar(64)
+  subjectType String?  @map("subject_type") @db.VarChar(255)
+  subjectId   String?  @map("subject_id") @db.VarChar(64)
+  changedFields Json?  @map("changed_fields")
+  routeName   String?  @map("route_name") @db.VarChar(255)
+  ipAddress   String?  @map("ip_address") @db.VarChar(45)
+  userAgent   String?  @map("user_agent") @db.Text
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+
+  @@map("audit_logs")
+}
+
+model NextSession {
+  id        String   @id @db.Char(64)
+  userId    BigInt   @map("user_id") @db.UnsignedBigInt
+  expiresAt DateTime @map("expires_at") @db.DateTime(0)
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(0)
+
+  @@index([userId], map: "next_sessions_user_id_index")
+  @@index([expiresAt], map: "next_sessions_expires_at_index")
+  @@map("next_sessions")
+}

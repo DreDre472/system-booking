@@ -1,0 +1,16 @@
+/.env
+/booking.sql
+/desktop.ini
+/tmp/
+/src/database/database.sqlite
+/src/bookings_buttons.txt
+/src/fix_bookings_buttons.py
+src/.env
+src/vendor/
+src/node_modules/
+src/public/build/
+src/storage/framework/cache/data/
+src/storage/framework/sessions/
+src/storage/framework/views/
+src/storage/logs/
+booking-before-update.sql
